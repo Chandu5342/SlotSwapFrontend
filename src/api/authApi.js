@@ -1,11 +1,5 @@
-import api from "./api.js";
+import api from "./api";
 
-export const registerUser = async (formData) => {
-  const res = await api.post("/auth/register", formData);
-  return res.data;
-};
-
-export const loginUser = async (formData) => {
-  const res = await api.post("/auth/login", formData);
-  return res.data;
-};
+export const registerUser = (data) => api.post("/auth/register", data);
+export const loginUser = (data) => api.post("/auth/login", data);
+export const getProfile = () => api.get("/auth/profile");

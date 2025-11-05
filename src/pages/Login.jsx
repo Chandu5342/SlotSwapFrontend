@@ -1,67 +1,68 @@
-import { useState, useContext } from "react";
-import { AuthContext } from "../context/AuthContext";
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
 import { loginUser } from "../api/authApi";
-import { toast } from "react-toastify";
-import { Link } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
-function Login() {
-  const { login } = useContext(AuthContext);
-  const [form, setForm] = useState({ email: "", password: "" });
-
-  const handleChange = (e) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+function LoginPage() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
     try {
-      const data = await loginUser(form);
-      toast.success("Logged in successfully!");
-      login(data);
-    } catch (error) {
-      toast.error(error.response?.data?.message || "Invalid credentials");
+      const { data } = await loginUser({ email, password });
+      login(data.token, data);
+    
+      navigate("/dashboard");
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed");
     }
   };
 
   return (
-    <div className="container mt-5" style={{ maxWidth: "400px" }}>
-      <h3 className="text-center mb-4">Login</h3>
+    <div className="container mt-5" style={{ maxWidth: 400 }}>
+      <h3 className="mb-3 text-center">Login</h3>
+      {error && <div className="alert alert-danger">{error}</div>}
+
       <form onSubmit={handleSubmit}>
         <div className="mb-3">
-          <label className="form-label">Email</label>
+          <label>Email</label>
           <input
             type="email"
-            name="email"
-            value={form.email}
-            onChange={handleChange}
             className="form-control"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             required
           />
         </div>
 
         <div className="mb-3">
-          <label className="form-label">Password</label>
+          <label>Password</label>
           <input
             type="password"
-            name="password"
-            value={form.password}
-            onChange={handleChange}
             className="form-control"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             required
           />
         </div>
 
-        <button type="submit" className="btn btn-success w-100">
+        <button type="submit" className="btn btn-primary w-100">
           Login
         </button>
-      </form>
 
-      <div className="text-center mt-3">
-        <p>
-          Don’t have an account? <Link to="/register">Register</Link>
-        </p>
-      </div>
+        <div className="text-center mt-3">
+          <small>
+            Don't have an account? <Link to="/register">Register here</Link>
+          </small>
+        </div>
+      </form>
     </div>
   );
 }
 
-export default Login;
+export default LoginPage;
