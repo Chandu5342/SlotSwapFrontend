@@ -8,7 +8,7 @@ export default function DashboardPage() {
   const [editingId, setEditingId] = useState(null); // Track if editing an event
 
   const fetchEvents = () => {
-    getMyEvents().then((res) => setEvents(res.data));
+    getMyEvents().then((res) => {console.log(res.data),setEvents(res.data)});
   };
 
   useEffect(() => {

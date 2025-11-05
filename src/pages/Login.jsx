@@ -16,7 +16,7 @@ function LoginPage() {
     try {
       const { data } = await loginUser({ email, password });
       login(data.token, data);
-    
+      console.log('calling')
       navigate("/dashboard");
     } catch (err) {
       setError(err.response?.data?.message || "Login failed");
