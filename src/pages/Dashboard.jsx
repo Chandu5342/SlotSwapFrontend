@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
-import { getMyEvents, createEvent, deleteEvent, updateEvent } from "../api/eventApi";
+import {
+  getMyEvents,
+  createEvent,
+  deleteEvent,
+  updateEvent,
+} from "../api/eventApi";
 import EventCard from "../components/EventCard";
 
 export default function DashboardPage() {
   const [events, setEvents] = useState([]);
   const [form, setForm] = useState({ title: "", startTime: "", endTime: "" });
-  const [editingId, setEditingId] = useState(null); // Track if editing an event
+  const [editingId, setEditingId] = useState(null);
 
   const fetchEvents = () => {
-    getMyEvents().then((res) => {console.log(res.data),setEvents(res.data)});
+    getMyEvents().then((res) => setEvents(res.data));
   };
 
   useEffect(() => {
@@ -18,14 +23,12 @@ export default function DashboardPage() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (editingId) {
-      // Update existing event
       updateEvent(editingId, form).then(() => {
         setForm({ title: "", startTime: "", endTime: "" });
         setEditingId(null);
         fetchEvents();
       });
     } else {
-      // Create new event
       createEvent(form).then(() => {
         setForm({ title: "", startTime: "", endTime: "" });
         fetchEvents();
@@ -49,6 +52,12 @@ export default function DashboardPage() {
   const handleCancelEdit = () => {
     setForm({ title: "", startTime: "", endTime: "" });
     setEditingId(null);
+  };
+
+  const handleStatusChange = (id, newStatus) => {
+    setEvents((prev) =>
+      prev.map((ev) => (ev._id === id ? { ...ev, status: newStatus } : ev))
+    );
   };
 
   return (
@@ -100,8 +109,15 @@ export default function DashboardPage() {
       </form>
 
       {events.length === 0 && <p>No events yet. Create one above!</p>}
+
       {events.map((e) => (
-        <EventCard key={e._id} event={e} onDelete={handleDelete} onEdit={handleEdit} />
+        <EventCard
+          key={e._id}
+          event={e}
+          onDelete={handleDelete}
+          onEdit={handleEdit}
+          onStatusChange={handleStatusChange}
+        />
       ))}
     </div>
   );

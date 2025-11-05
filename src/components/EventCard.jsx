@@ -1,10 +1,10 @@
 import { updateEvent } from "../api/eventApi";
 
-export default function EventCard({ event, onDelete, onEdit }) {
+export default function EventCard({ event, onDelete, onEdit, onStatusChange }) {
   const toggleSwappable = () => {
     const newStatus = event.status === "SWAPPABLE" ? "BUSY" : "SWAPPABLE";
     updateEvent(event._id, { status: newStatus })
-      .then(() => window.location.reload())
+      .then(() => onStatusChange(event._id, newStatus))
       .catch(() => alert("Failed to update event status"));
   };
 
